@@ -1,5 +1,5 @@
 import Server from './server/server.js';
-import color from 'colors';
+import 'colors';
 import dotenv from 'dotenv';
 dotenv.config();
 const server = new Server();
