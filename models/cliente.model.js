@@ -15,10 +15,15 @@ const clienteSchema = new mongoose.Schema({
         type: String,
         required: true
     },
-    direccion: {
-        type: String,
-        required: true
-    }
+   direccion: {
+    type: String,
+    required: true
+},
+foto: {
+    type: String,
+    default: ""
+}
+    
 });
 
 const Cliente = mongoose.model("Cliente", clienteSchema);

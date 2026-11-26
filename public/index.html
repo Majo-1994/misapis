@@ -1,2 +1,281 @@
-<!--error 404-->
-<h2>Error, pagina no encontrada</h2>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Directorio de clientes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#12203a; --ink-soft:#56627a; --bg:#e9eff6; --card:#ffffff;
+  --teal:#0e9f8e; --teal-dark:#0a7568; --sun:#ffb62e; --danger:#d6334a; --line:#d5deea;
+  --head:'Bricolage Grotesque','Trebuchet MS',sans-serif; --body:'DM Sans','Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#eaf0fa; --ink-soft:#9aa8c2; --bg:#0d1526; --card:#16213a; --line:#27365a; --teal:#2dd4bf; --teal-dark:#5eead4;}
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--body);background:var(--bg);color:var(--ink);min-height:100vh;display:grid;grid-template-columns:340px 1fr}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+/* Panel lateral */
+aside{position:sticky;top:0;height:100vh;padding:36px 28px;background:var(--ink);color:#fff;display:flex;flex-direction:column;gap:26px;overflow:hidden}
+@media (prefers-color-scheme:dark){aside{background:#09101e}}
+aside::after{content:"";position:absolute;right:-90px;bottom:-90px;width:260px;height:260px;border-radius:50%;background:var(--teal);opacity:.35}
+aside::before{content:"";position:absolute;right:30px;bottom:150px;width:90px;height:90px;border-radius:50%;background:var(--sun);opacity:.9}
+.marca{font-family:var(--head);font-weight:800;font-size:2.1rem;line-height:1.05;letter-spacing:-.02em}
+.marca small{display:block;font-family:var(--body);font-weight:400;font-size:.95rem;opacity:.75;margin-top:10px;letter-spacing:0;line-height:1.4}
+.conteo{display:flex;align-items:baseline;gap:10px}
+.conteo b{font-family:var(--head);font-size:4.2rem;font-weight:800;line-height:1;color:var(--sun)}
+.conteo span{opacity:.8}
+.buscar{position:relative;z-index:1}
+.buscar input{width:100%;padding:13px 16px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff}
+.buscar input::placeholder{color:rgba(255,255,255,.6)}
+.buscar input:focus{border-color:var(--sun);outline:none}
+.btn{border:0;border-radius:12px;padding:13px 20px;font-weight:600;cursor:pointer;transition:transform .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn-primario{background:var(--sun);color:#12203a;z-index:1}
+.btn-primario:hover{background:#ffc654}
+.btn-sec{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn-sec:hover{border-color:var(--ink-soft)}
+.btn-peligro{background:var(--danger);color:#fff}
+
+/* Contenido */
+main{padding:40px clamp(18px,4vw,56px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:26px}
+.tarjeta{background:var(--card);border-radius:20px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.tarjeta:hover{transform:translateY(-4px);box-shadow:0 16px 30px -14px rgba(18,32,58,.35)}
+.portada{height:92px;background:var(--tono,var(--teal))}
+.foto{width:104px;height:104px;border-radius:50%;margin:-52px 0 0 22px;border:5px solid var(--card);object-fit:cover;background:var(--tono,var(--teal));display:grid;place-items:center;color:#fff;font-family:var(--head);font-weight:800;font-size:2.2rem}
+.info{padding:12px 22px 6px;flex:1}
+.info h3{font-family:var(--head);font-size:1.35rem;margin-bottom:12px;overflow-wrap:anywhere}
+.dato{display:flex;gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:.93rem;color:var(--ink-soft);overflow-wrap:anywhere}
+.dato svg{flex:none;width:18px;height:18px;margin-top:2px;stroke:var(--teal);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.acciones{display:flex;gap:10px;padding:16px 22px 22px}
+.acciones .btn{flex:1;padding:10px}
+.vacio{grid-column:1/-1;text-align:center;padding:70px 20px;color:var(--ink-soft)}
+.vacio h2{font-family:var(--head);color:var(--ink);margin-bottom:8px}
+.esqueleto{height:330px;border-radius:20px;background:linear-gradient(90deg,var(--card) 25%,var(--line) 50%,var(--card) 75%);background-size:200% 100%;animation:brillo 1.3s infinite}
+@keyframes brillo{to{background-position:-200% 0}}
+
+/* Modales */
+dialog{border:0;border-radius:22px;padding:0;width:min(480px,92vw);background:var(--card);color:var(--ink);box-shadow:0 30px 70px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(9,16,30,.6);backdrop-filter:blur(3px)}
+dialog[open]{animation:aparece .22s ease-out}
+@keyframes aparece{from{opacity:0;transform:translateY(14px) scale(.97)}}
+form,.confirma{padding:28px}
+dialog h2{font-family:var(--head);font-size:1.6rem;margin-bottom:18px}
+label{display:block;font-size:.85rem;font-weight:600;margin:14px 0 6px}
+input{width:100%;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:transparent}
+input:focus{border-color:var(--teal);outline:none}
+.vista{display:flex;align-items:center;gap:14px;margin-top:6px}
+.vista .foto{margin:0;width:64px;height:64px;font-size:1.4rem;border-width:3px}
+.fila-botones{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+.btn-guardar{background:var(--teal);color:#fff}
+.btn-guardar:hover{background:var(--teal-dark)}
+.error{color:var(--danger);font-size:.9rem;margin-top:12px;min-height:1.2em}
+
+#aviso{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:13px 22px;border-radius:12px;font-weight:600;transition:transform .3s;z-index:50;max-width:90vw}
+#aviso.ver{transform:translate(-50%,0)}
+#aviso.mal{background:var(--danger);color:#fff}
+
+@media (max-width:860px){
+  body{grid-template-columns:1fr}
+  aside{position:relative;height:auto;padding:26px 20px;gap:18px}
+  .conteo b{font-size:3rem}
+  aside::before,aside::after{opacity:.25}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="marca">Directorio de clientes<small>Consulta, registra y mantén al día los datos de tus clientes.</small></div>
+  <div class="conteo"><b id="total">0</b><span id="etiqueta">clientes</span></div>
+  <div class="buscar"><input id="buscar" type="search" placeholder="Buscar por nombre, correo o teléfono" aria-label="Buscar clientes"></div>
+  <button class="btn btn-primario" id="nuevo">+ Agregar cliente</button>
+</aside>
+
+<main>
+  <div class="grid" id="lista" aria-live="polite"></div>
+</main>
+
+<!-- Formulario agregar / editar -->
+<dialog id="modal">
+  <form id="form" novalidate>
+    <h2 id="titulo">Agregar cliente</h2>
+    <label for="nombre">Nombre completo</label>
+    <input id="nombre" required placeholder="Ej: María Fernanda Torres">
+    <label for="correo">Correo electrónico</label>
+    <input id="correo" type="email" required placeholder="maria@correo.com">
+    <label for="telefono">Teléfono</label>
+    <input id="telefono" required placeholder="0991234567">
+    <label for="direccion">Dirección</label>
+    <input id="direccion" required placeholder="Calle y ciudad">
+    <label for="foto">Foto (enlace de imagen, opcional)</label>
+    <input id="foto" type="url" placeholder="https://...">
+    <div class="vista"><div class="foto" id="prev"></div><span style="font-size:.85rem;color:var(--ink-soft)">Así se verá la foto del cliente</span></div>
+    <p class="error" id="error" role="alert"></p>
+    <div class="fila-botones">
+      <button type="button" class="btn btn-sec" id="cancelar">Cancelar</button>
+      <button type="submit" class="btn btn-guardar" id="guardar">Guardar cliente</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Confirmación de eliminar -->
+<dialog id="confirmar">
+  <div class="confirma">
+    <h2>Eliminar cliente</h2>
+    <p id="msgEliminar" style="color:var(--ink-soft);line-height:1.5"></p>
+    <div class="fila-botones">
+      <button class="btn btn-sec" id="noElim">Cancelar</button>
+      <button class="btn btn-peligro" id="siElim">Eliminar cliente</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="aviso" role="status"></div>
+
+<script>
+const API = '/api/clientes';
+const $ = id => document.getElementById(id);
+let clientes = [], editandoId = null, eliminarId = null;
+
+const tonos = ['#0e9f8e','#3b6fd4','#e0617a','#8a5cd6','#e28a1f','#2c9a5b','#c2495f'];
+const tono = t => tonos[[...t].reduce((a,c)=>a+c.charCodeAt(0),0) % tonos.length];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iniciales = n => n.trim().split(/\s+/).slice(0,2).map(p => p[0]).join('').toUpperCase() || '?';
+
+const iconos = {
+  correo:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  tel:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+  pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>'
+};
+
+function avisar(texto, mal = false) {
+  const a = $('aviso');
+  a.textContent = texto; a.className = 'ver' + (mal ? ' mal' : '');
+  clearTimeout(avisar.t); avisar.t = setTimeout(() => a.className = '', 3200);
+}
+
+async function api(url, opciones) {
+  const r = await fetch(url, opciones);
+  const datos = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    let m = datos.mensaje || 'Error en el servidor';
+    if ((datos.error || '').includes('E11000')) m = 'Ya existe un cliente con ese correo';
+    throw new Error(m);
+  }
+  return datos;
+}
+
+function fotoHTML(c, clase = 'foto') {
+  const t = tono(c.nombre || '');
+  if (c.foto) return `<img class="${clase}" src="${esc(c.foto)}" alt="Foto de ${esc(c.nombre)}" style="--tono:${t}" onerror="this.outerHTML='<div class=&quot;${clase}&quot; style=&quot;--tono:${t}&quot;>${esc(iniciales(c.nombre))}</div>'">`;
+  return `<div class="${clase}" style="--tono:${t}">${esc(iniciales(c.nombre))}</div>`;
+}
+
+function render() {
+  const q = $('buscar').value.trim().toLowerCase();
+  const lista = clientes.filter(c => [c.nombre, c.correo, c.telefono, c.direccion].join(' ').toLowerCase().includes(q));
+  $('total').textContent = clientes.length;
+  $('etiqueta').textContent = clientes.length === 1 ? 'cliente registrado' : 'clientes registrados';
+
+  if (!lista.length) {
+    $('lista').innerHTML = `<div class="vacio"><h2>${clientes.length ? 'Sin resultados' : 'Aún no hay clientes'}</h2><p>${clientes.length ? 'Prueba con otro nombre, correo o teléfono.' : 'Usa el botón Agregar cliente para registrar el primero.'}</p></div>`;
+    return;
+  }
+  $('lista').innerHTML = lista.map(c => `
+    <article class="tarjeta" style="--tono:${tono(c.nombre)}">
+      <div class="portada"></div>
+      ${fotoHTML(c)}
+      <div class="info">
+        <h3>${esc(c.nombre)}</h3>
+        <div class="dato">${iconos.correo}<span>${esc(c.correo)}</span></div>
+        <div class="dato">${iconos.tel}<span>${esc(c.telefono)}</span></div>
+        <div class="dato">${iconos.pin}<span>${esc(c.direccion)}</span></div>
+      </div>
+      <div class="acciones">
+        <button class="btn btn-sec" data-editar="${c._id}">Editar</button>
+        <button class="btn btn-sec" data-eliminar="${c._id}" style="color:var(--danger)">Eliminar</button>
+      </div>
+    </article>`).join('');
+}
+
+// GET
+async function cargar() {
+  $('lista').innerHTML = '<div class="esqueleto"></div>'.repeat(3);
+  try { clientes = await api(API); render(); }
+  catch (e) { $('lista').innerHTML = `<div class="vacio"><h2>No se pudo cargar</h2><p>${esc(e.message)}. Revisa que el servidor esté encendido.</p></div>`; }
+}
+
+function actualizarPrev() {
+  const c = { nombre: $('nombre').value || '?', foto: $('foto').value.trim() };
+  $('prev').outerHTML = fotoHTML(c).replace('class="foto"', 'class="foto" id="prev"');
+}
+
+function abrirForm(c = null) {
+  editandoId = c ? c._id : null;
+  $('titulo').textContent = c ? 'Editar cliente' : 'Agregar cliente';
+  $('guardar').textContent = c ? 'Guardar cambios' : 'Guardar cliente';
+  ['nombre','correo','telefono','direccion','foto'].forEach(k => $(k).value = c?.[k] || '');
+  $('error').textContent = '';
+  actualizarPrev();
+  $('modal').showModal();
+  $('nombre').focus();
+}
+
+// POST y PUT
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const datos = {};
+  ['nombre','correo','telefono','direccion','foto'].forEach(k => datos[k] = $(k).value.trim());
+  if (!datos.nombre || !datos.correo || !datos.telefono || !datos.direccion) {
+    $('error').textContent = 'Completa nombre, correo, teléfono y dirección.'; return;
+  }
+  $('guardar').disabled = true;
+  try {
+    await api(editandoId ? `${API}/${editandoId}` : API, {
+      method: editandoId ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(datos)
+    });
+    $('modal').close();
+    avisar(editandoId ? 'Cliente actualizado' : 'Cliente registrado');
+    await cargar();
+  } catch (err) { $('error').textContent = err.message; }
+  $('guardar').disabled = false;
+});
+
+// DELETE
+$('siElim').addEventListener('click', async () => {
+  try {
+    await api(`${API}/${eliminarId}`, { method: 'DELETE' });
+    $('confirmar').close(); avisar('Cliente eliminado'); await cargar();
+  } catch (err) { $('confirmar').close(); avisar(err.message, true); }
+});
+
+$('lista').addEventListener('click', e => {
+  const ed = e.target.closest('[data-editar]'), el = e.target.closest('[data-eliminar]');
+  if (ed) abrirForm(clientes.find(c => c._id === ed.dataset.editar));
+  if (el) {
+    const c = clientes.find(c => c._id === el.dataset.eliminar);
+    eliminarId = c._id;
+    $('msgEliminar').textContent = `Se eliminará a ${c.nombre} de forma permanente. Esta acción no se puede deshacer.`;
+    $('confirmar').showModal();
+  }
+});
+
+$('nuevo').onclick = () => abrirForm();
+$('cancelar').onclick = () => $('modal').close();
+$('noElim').onclick = () => $('confirmar').close();
+$('buscar').addEventListener('input', render);
+['nombre','foto'].forEach(k => $(k).addEventListener('input', actualizarPrev));
+cargar();
+</script>
+</body>
+</html>
